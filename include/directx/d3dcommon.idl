@@ -332,6 +332,7 @@ cpp_quote("#define D3D_SHADER_FEATURE_ADVANCED_TEXTURE_OPS                      
 cpp_quote("#define D3D_SHADER_FEATURE_WRITEABLE_MSAA_TEXTURES                                        0x40000000")
 cpp_quote("#define D3D_SHADER_FEATURE_SAMPLE_CMP_GRADIENT_OR_BIAS                                    0x80000000")
 cpp_quote("#define D3D_SHADER_FEATURE_EXTENDED_COMMAND_INFO                                          0x100000000ull")
+cpp_quote("#define D3D_SHADER_FEATURE_LINEAR_ALGEBRA                                                 0x200000000ull")
 
 // This section is for flags that do not directly indicate a required feature,
 // but are used to indicate something about the shader.
@@ -988,4 +989,3 @@ cpp_quote("#define D3D_COMPONENT_MASK_W   8")
 
 cpp_quote("DEFINE_GUID(D3D_TEXTURE_LAYOUT_ROW_MAJOR,0xb5dc234f,0x72bb,0x4bec,0x97,0x05,0x8c,0xf2,0x58,0xdf,0x6b,0x6c);") // Feature_D3D1XDisplayable
 cpp_quote("DEFINE_GUID(D3D_TEXTURE_LAYOUT_64KB_STANDARD_SWIZZLE,0x4c0f29e3,0x3f5f,0x4d35,0x84,0xc9,0xbc,0x09,0x83,0xb6,0x2c,0x28);") // Feature_D3D1XDisplayable
-

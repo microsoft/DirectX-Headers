@@ -1309,7 +1309,7 @@ inline UINT8 D3D12GetFormatPlaneCount(
             D3D12_FEATURE_FORMAT_INFO,
             &formatInfo,
             sizeof(formatInfo),
-            D3D12_SDK_VERSION);
+            D3D12_LAST_SDK_VERSION_BEFORE_CLAMPING); // Format info has no versioned tiers.
         pDevice16->Release();
         if (FAILED(hr))
         {

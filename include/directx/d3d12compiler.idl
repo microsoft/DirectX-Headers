@@ -89,6 +89,7 @@ typedef struct D3D12_COMPILER_DATABASE_PATH
     LPCWSTR pPath;
 } D3D12_COMPILER_DATABASE_PATH;
 
+
 typedef struct D3D12_COMPILER_CACHE_GROUP_KEY
 {
     [annotation("_Field_size_bytes_full_(KeySize)")] const void* pKey;

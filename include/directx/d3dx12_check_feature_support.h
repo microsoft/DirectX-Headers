@@ -1,4 +1,4 @@
-﻿//*********************************************************
+//*********************************************************
 //
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License (MIT).
@@ -252,6 +252,18 @@ public: // Function declaration
     UINT Max1DDispatchMeshSize() const noexcept;
 #endif
 
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+    // D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS
+    UINT MaxGroupSharedMemoryPerGroupCS() const noexcept;
+    UINT MaxGroupSharedMemoryPerGroupAS() const noexcept;
+    UINT MaxGroupSharedMemoryPerGroupMS() const noexcept;
+#endif
+
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+    // D3D12_FEATURE_UAV_OF_DEPTH_STENCIL
+    BOOL UAVOfDepthStencilSupported() const noexcept;
+    BOOL D32S8Interleaved() const noexcept;
+#endif
 
 private: // Private structs and helpers declaration
     struct ProtectedResourceSessionTypesLocal : D3D12_FEATURE_DATA_PROTECTED_RESOURCE_SESSION_TYPES
@@ -279,7 +291,7 @@ private: // Private structs and helpers declaration
         void* pFeatureSupportData,
         UINT FeatureSupportDataSize) const;
 
-    HRESULT InitInternal(ID3D12Device* pDevice, UINT SDKVersion);
+    HRESULT InitInternal(ID3D12Device* pDevice, UINT SDKVersion, bool LimitToRuntimeSDKVersion = false);
 
 private: // Member data
     // Pointer to the underlying device
@@ -360,6 +372,12 @@ private: // Member data
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 617)
     D3D12_FEATURE_DATA_TIGHT_ALIGNMENT m_dTightAlignment;
+#endif
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+    D3D12_FEATURE_DATA_VARIABLE_GROUPSHARED_LIMITS m_dVariableGroupsharedLimits;
+#endif
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+    D3D12_FEATURE_DATA_UAV_OF_DEPTH_STENCIL m_dUAVOfDepthStencil;
 #endif
 };
 
@@ -466,12 +484,18 @@ inline CD3DX12FeatureSupport::CD3DX12FeatureSupport() noexcept
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 617)
 , m_dTightAlignment{}
 #endif
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+, m_dVariableGroupsharedLimits{}
+#endif
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+, m_dUAVOfDepthStencil{}
+#endif
 {}
 
 inline HRESULT CD3DX12FeatureSupport::Init(ID3D12Device* pDevice)
 {
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 620)
-    return InitInternal(pDevice, D3D12_SDK_VERSION);
+    return InitInternal(pDevice, D3D12_SDK_VERSION, true);
 #else
     return InitInternal(pDevice, 0);
 #endif
@@ -484,7 +508,7 @@ inline HRESULT CD3DX12FeatureSupport::Init(ID3D12Device* pDevice, UINT SDKVersio
 }
 #endif
 
-inline HRESULT CD3DX12FeatureSupport::InitInternal(ID3D12Device* pDevice, UINT SDKVersion)
+inline HRESULT CD3DX12FeatureSupport::InitInternal(ID3D12Device* pDevice, UINT SDKVersion, bool LimitToRuntimeSDKVersion)
 {
     if (!pDevice)
     {
@@ -505,9 +529,31 @@ inline HRESULT CD3DX12FeatureSupport::InitInternal(ID3D12Device* pDevice, UINT S
     if (SUCCEEDED(m_pDevice->QueryInterface(device16IID, reinterpret_cast<void**>(&m_pDevice16))))
     {
         m_pDevice16->Release();
+        if (LimitToRuntimeSDKVersion)
+        {
+            ID3D12DeviceConfiguration* pConfiguration = nullptr;
+#if defined(_MSC_VER)
+            auto const& configurationIID = __uuidof(ID3D12DeviceConfiguration);
+#else
+            auto const& configurationIID = IID_ID3D12DeviceConfiguration;
+#endif
+            m_hStatus = m_pDevice->QueryInterface(configurationIID, reinterpret_cast<void**>(&pConfiguration));
+            if (FAILED(m_hStatus))
+            {
+                return m_hStatus;
+            }
+
+            const UINT runtimeSDKVersion = pConfiguration->GetDesc().SDKVersion;
+            pConfiguration->Release();
+            if (m_SDKVersion > runtimeSDKVersion)
+            {
+                m_SDKVersion = runtimeSDKVersion;
+            }
+        }
     }
 #else
     UNREFERENCED_PARAMETER(SDKVersion);
+    UNREFERENCED_PARAMETER(LimitToRuntimeSDKVersion);
 #endif
 
     // Initialize static feature support data structures
@@ -680,6 +726,21 @@ inline HRESULT CD3DX12FeatureSupport::InitInternal(ID3D12Device* pDevice, UINT S
     }
 #endif
 
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+    if (FAILED(QueryFeatureSupport(D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS, &m_dVariableGroupsharedLimits, sizeof(m_dVariableGroupsharedLimits))))
+    {
+        m_dVariableGroupsharedLimits.MaxGroupSharedMemoryPerGroupCS = D3D12_CS_TGSM_BYTES_MINIMUM_SUPPORT;
+        m_dVariableGroupsharedLimits.MaxGroupSharedMemoryPerGroupAS = D3D12_AS_TGSM_BYTES_MINIMUM_SUPPORT;
+        m_dVariableGroupsharedLimits.MaxGroupSharedMemoryPerGroupMS = D3D12_MS_TGSM_BYTES_MINIMUM_SUPPORT;
+    }
+#endif
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+    if (FAILED(QueryFeatureSupport(D3D12_FEATURE_UAV_OF_DEPTH_STENCIL, &m_dUAVOfDepthStencil, sizeof(m_dUAVOfDepthStencil))))
+    {
+        m_dUAVOfDepthStencil.UAVOfDepthStencilSupported = FALSE;
+        m_dUAVOfDepthStencil.D32S8Interleaved = FALSE;
+    }
+#endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 617)
     if (FAILED(QueryFeatureSupport(D3D12_FEATURE_D3D12_TIGHT_ALIGNMENT, &m_dTightAlignment, sizeof(m_dTightAlignment))))
@@ -1101,6 +1162,18 @@ FEATURE_SUPPORT_GET(UINT, m_dOptions22, Max1DDispatchSize);
 FEATURE_SUPPORT_GET(UINT, m_dOptions22, Max1DDispatchMeshSize);
 #endif
 
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+// D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS
+FEATURE_SUPPORT_GET(UINT, m_dVariableGroupsharedLimits, MaxGroupSharedMemoryPerGroupCS);
+FEATURE_SUPPORT_GET(UINT, m_dVariableGroupsharedLimits, MaxGroupSharedMemoryPerGroupAS);
+FEATURE_SUPPORT_GET(UINT, m_dVariableGroupsharedLimits, MaxGroupSharedMemoryPerGroupMS);
+#endif
+
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+// D3D12_FEATURE_UAV_OF_DEPTH_STENCIL
+FEATURE_SUPPORT_GET(BOOL, m_dUAVOfDepthStencil, UAVOfDepthStencilSupported);
+FEATURE_SUPPORT_GET(BOOL, m_dUAVOfDepthStencil, D32S8Interleaved);
+#endif
 
 // Helper function to decide the highest shader modelsupported by the system
 // Stores the result in m_dShaderModel
@@ -1112,6 +1185,9 @@ inline HRESULT CD3DX12FeatureSupport::QueryHighestShaderModel()
 
     const D3D_SHADER_MODEL allModelVersions[] =
     {
+#if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 621)
+        D3D_SHADER_MODEL_6_10,
+#endif
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 612)
         D3D_SHADER_MODEL_6_9,
 #endif
