@@ -543,7 +543,12 @@ inline HRESULT CD3DX12FeatureSupport::InitInternal(ID3D12Device* pDevice, UINT S
                 return m_hStatus;
             }
 
+#if defined(_MSC_VER) || !defined(_WIN32)
             const UINT runtimeSDKVersion = pConfiguration->GetDesc().SDKVersion;
+#else
+            D3D12_DEVICE_CONFIGURATION_DESC tmpDesc;
+            const UINT runtimeSDKVersion = pConfiguration->GetDesc(&tmpDesc)->SDKVersion;
+#endif
             pConfiguration->Release();
             if (m_SDKVersion > runtimeSDKVersion)
             {
