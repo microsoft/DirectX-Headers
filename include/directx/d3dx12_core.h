@@ -1682,7 +1682,7 @@ struct CD3DX12_RESOURCE_DESC2 : public D3D12_RESOURCE_DESC2
         SamplerFeedbackMipRegion.Width = o.SamplerFeedbackMipRegion.Width;
         SamplerFeedbackMipRegion.Height = o.SamplerFeedbackMipRegion.Height;
         SamplerFeedbackMipRegion.Depth = o.SamplerFeedbackMipRegion.Depth;
-        LayoutGuid = { 0 };
+        LayoutGuid = {};
     }
     explicit CD3DX12_RESOURCE_DESC2(const D3D12_RESOURCE_DESC& o) noexcept
     {
@@ -1697,7 +1697,7 @@ struct CD3DX12_RESOURCE_DESC2 : public D3D12_RESOURCE_DESC2
         Layout = o.Layout;
         Flags = o.Flags;
         SamplerFeedbackMipRegion = {};
-        LayoutGuid = { 0 };
+        LayoutGuid = {};
     }
     CD3DX12_RESOURCE_DESC2(
         D3D12_RESOURCE_DIMENSION dimension,
@@ -1714,7 +1714,7 @@ struct CD3DX12_RESOURCE_DESC2 : public D3D12_RESOURCE_DESC2
         UINT samplerFeedbackMipRegionWidth = 0,
         UINT samplerFeedbackMipRegionHeight = 0,
         UINT samplerFeedbackMipRegionDepth = 0,
-        GUID layoutGuid = { 0 }) noexcept
+        GUID layoutGuid = {}) noexcept
     {
         Dimension = dimension;
         Alignment = alignment;
