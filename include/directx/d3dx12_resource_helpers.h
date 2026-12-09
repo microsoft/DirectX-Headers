@@ -614,7 +614,7 @@ inline D3D12_RESOURCE_DESC2 D3DX12ResourceDesc0ToDesc2(D3D12_RESOURCE_DESC const
     desc2.SamplerFeedbackMipRegion.Width = 0;
     desc2.SamplerFeedbackMipRegion.Height = 0;
     desc2.SamplerFeedbackMipRegion.Depth = 0;
-    desc2.LayoutGuid         = { 0 };
+    desc2.LayoutGuid         = {};
     return desc2;
 }
 
@@ -636,7 +636,7 @@ inline D3D12_RESOURCE_DESC2 D3DX12ResourceDesc1ToDesc2(D3D12_RESOURCE_DESC1 cons
     desc2.SamplerFeedbackMipRegion.Width = desc1.SamplerFeedbackMipRegion.Width;
     desc2.SamplerFeedbackMipRegion.Height = desc1.SamplerFeedbackMipRegion.Height;
     desc2.SamplerFeedbackMipRegion.Depth = desc1.SamplerFeedbackMipRegion.Depth;
-    desc2.LayoutGuid = { 0 };
+    desc2.LayoutGuid = {};
     return desc2;
 }
 
